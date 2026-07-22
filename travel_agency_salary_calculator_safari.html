@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Agency Salary Calculator</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#172033;
+      --muted:#667085;
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --success:#0f9f6e;
+      --border:#dbe3ef;
+      --soft:#eef4ff;
+      --danger:#dc2626;
+      --shadow:0 12px 32px rgba(15,23,42,.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      background:linear-gradient(145deg,#eef4ff 0%,#f8fafc 45%,#ecfdf5 100%);
+      color:var(--text);
+    }
+
+    .page{
+      max-width:1180px;
+      margin:0 auto;
+      padding:28px 18px 60px;
+    }
+
+    .hero{
+      background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#0f9f6e);
+      color:#fff;
+      padding:30px;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      margin-bottom:22px;
+    }
+
+    .hero h1{
+      margin:0 0 6px;
+      font-size:clamp(26px,4vw,42px);
+      letter-spacing:-.03em;
+    }
+
+    .hero p{margin:0;opacity:.9}
+
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 340px;
+      gap:22px;
+      align-items:start;
+    }
+
+    .stack{display:grid;gap:18px}
+
+    .card{
+      background:var(--card);
+      border:1px solid rgba(219,227,239,.9);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+
+    .card h2{
+      margin:0 0 16px;
+      font-size:20px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .section-icon{
+      width:34px;height:34px;border-radius:10px;
+      background:var(--soft);
+      color:var(--primary);
+      display:grid;place-items:center;
+      font-weight:800;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+    }
+
+    label{
+      font-size:13px;
+      font-weight:700;
+      color:#344054;
+    }
+
+    input,select{
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px 13px;
+      font:inherit;
+      color:var(--text);
+      background:#fff;
+      outline:none;
+      transition:.2s;
+    }
+
+    input:focus,select:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    input[readonly]{
+      background:#f8fafc;
+      color:#475467;
+      font-weight:700;
+    }
+
+    .toggle-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:14px 0 4px;
+    }
+
+    .switch{
+      position:relative;
+      width:52px;height:30px;
+      flex:0 0 auto;
+    }
+
+    .switch input{display:none}
+    .slider{
+      position:absolute;inset:0;
+      background:#cbd5e1;
+      border-radius:999px;
+      cursor:pointer;
+      transition:.2s;
+    }
+
+    .slider:before{
+      content:"";
+      position:absolute;
+      width:22px;height:22px;
+      left:4px;top:4px;
+      background:#fff;
+      border-radius:50%;
+      transition:.2s;
+      box-shadow:0 2px 6px rgba(0,0,0,.2);
+    }
+
+    .switch input:checked + .slider{background:var(--primary)}
+    .switch input:checked + .slider:before{transform:translateX(22px)}
+
+    .conditional{
+      display:none;
+      margin-top:14px;
+      padding-top:14px;
+      border-top:1px dashed var(--border);
+    }
+
+    .conditional.active{display:block}
+
+    .entry{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      margin-top:12px;
+      background:#fbfdff;
+    }
+
+    .entry-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:12px;
+      font-weight:800;
+      color:#344054;
+    }
+
+    .choice-group{
+      display:grid;
+      gap:9px;
+      margin-top:10px;
+    }
+
+    .choice{
+      display:flex;
+      align-items:flex-start;
+      gap:9px;
+      padding:11px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      cursor:pointer;
+      background:#fff;
+    }
+
+    .choice:hover{border-color:#9db9f9;background:#f8fbff}
+    .choice input{width:auto;margin-top:3px}
+
+    .inline{
+      display:grid;
+      grid-template-columns:1fr 140px;
+      gap:12px;
+      align-items:end;
+    }
+
+    .amount{
+      font-weight:800;
+      color:var(--success);
+      white-space:nowrap;
+    }
+
+    .summary{
+      position:sticky;
+      top:18px;
+      background:linear-gradient(180deg,#ffffff,#f8fbff);
+    }
+
+    .total{
+      background:linear-gradient(135deg,#eff6ff,#ecfdf5);
+      border:1px solid #bfdbfe;
+      border-radius:16px;
+      padding:18px;
+      margin-bottom:14px;
+    }
+
+    .total small{
+      display:block;
+      color:var(--muted);
+      font-weight:700;
+      margin-bottom:5px;
+    }
+
+    .total strong{
+      font-size:34px;
+      letter-spacing:-.04em;
+      color:#0f3d8c;
+    }
+
+    .summary-list{
+      display:grid;
+      gap:9px;
+      margin:14px 0 18px;
+    }
+
+    .summary-row{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      padding-bottom:9px;
+      border-bottom:1px solid #edf1f7;
+      font-size:14px;
+    }
+
+    .summary-row span:last-child{font-weight:800}
+
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:12px 16px;
+      font:inherit;
+      font-weight:800;
+      cursor:pointer;
+      transition:.2s;
+    }
+
+    .btn-primary{
+      width:100%;
+      background:var(--primary);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(37,99,235,.25);
+    }
+
+    .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+
+    .btn-secondary{
+      background:#eef4ff;
+      color:var(--primary);
+      border:1px solid #c7d7fe;
+    }
+
+    .btn-danger{
+      background:#fff1f2;
+      color:var(--danger);
+      border:1px solid #fecdd3;
+      padding:8px 10px;
+    }
+
+    .other-row{
+      display:grid;
+      grid-template-columns:1fr 160px auto;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+      margin-top:8px;
+    }
+
+    .report-only{display:none}
+    .detailed-print-report{display:none}
+
+    @media(max-width:900px){
+      .layout{grid-template-columns:1fr}
+      .summary{position:static}
+    }
+
+    @media(max-width:650px){
+      .grid-2,.grid-3,.inline,.other-row{grid-template-columns:1fr}
+      .hero,.card{padding:18px}
+    }
+
+    @media print{
+      @page{size:A4;margin:14mm;}
+      body{background:#fff!important;color:#000!important;font-family:Arial,sans-serif;}
+      .page{max-width:none;padding:0;margin:0;}
+      .hero,.layout{display:none!important;}
+      .detailed-print-report{display:block!important;font-size:12px;line-height:1.5;color:#000;}
+      .detailed-print-report h1{margin:0 0 14px;font-size:22px;}
+      .detailed-print-report h2{margin:20px 0 8px;font-size:16px;border-bottom:1px solid #999;padding-bottom:4px;}
+      .detailed-print-report p{margin:3px 0;}
+      .detailed-print-report table{width:100%;border-collapse:collapse;margin:8px 0 14px;}
+      .detailed-print-report td{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top;}
+      .detailed-print-report td:last-child{text-align:right;white-space:nowrap;}
+      .calculation-item{margin:8px 0 12px;padding-bottom:8px;border-bottom:1px dashed #bbb;break-inside:avoid;}
+      .final-total{margin-top:18px;padding:10px;border:2px solid #000;font-size:16px;font-weight:bold;}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1>TRAVEL AGENCY SDN BHD</h1>
+      <p>Salary, overtime and allowance calculator</p>
+    </header>
+
+    <div class="layout">
+      <main class="stack">
+
+        <section class="card">
+          <h2><span class="section-icon">1</span> Staff Information</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="staffName">Staff Name</label>
+              <input id="staffName" type="text" placeholder="Enter staff name">
+            </div>
+            <div class="field">
+              <label for="department">Department</label>
+              <input id="department" type="text" placeholder="Enter department">
+            </div>
+            <div class="field">
+              <label for="workingDuration">Working Duration</label>
+              <select id="workingDuration">
+                <option value="10AM - 7PM">10AM - 7PM</option>
+                <option value="9AM - 6PM">9AM - 6PM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rphDivider">Hours Per Working Day</label>
+              <select id="rphDivider">
+                <option value="8">8 Hours</option>
+                <option value="9">9 Hours</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">2</span> Salary</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label for="basicSalary">Basic Salary (RM)</label>
+              <input id="basicSalary" type="number" min="0" step="0.01" value="1700">
+            </div>
+            <div class="field">
+              <label>Rate Per Day (Basic ÷ 26)</label>
+              <input id="ratePerDay" readonly>
+            </div>
+            <div class="field">
+              <label>Rate Per Hour</label>
+              <input id="ratePerHour" readonly>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">3</span> Overtime</h2>
+          <div class="toggle-row">
+            <div>
+              <strong>Include Overtime</strong>
+              <div class="hint">Enable this section and choose the overtime type for each day.</div>
+            </div>
+            <label class="switch">
+              <input id="overtimeEnabled" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="overtimeSection" class="conditional">
+            <div class="field">
+              <label for="overtimeDays">How Many Days?</label>
+              <input id="overtimeDays" type="number" min="0" max="31" value="0">
+            </div>
+            <div id="overtimeEntries"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">4</span> Special Duty</h2>
+          <div class="grid-2">
+            <div>
+              <label class="choice">
+                <input id="airportEnabled" type="checkbox">
+                <span><strong>Airport Duty</strong><br><small>RM30 per day</small></span>
+              </label>
+              <div class="field" style="margin-top:10px">
+                <label for="airportDays">Airport Days</label>
+                <input id="airportDays" type="number" min="0" value="0" disabled>
+              </div>
+            </div>
+            <div>
+              <label class="choice">
+                <input id="courseEnabled" type="checkbox">
+                <span><strong>Umrah / Hajj Course</strong><br><small>RM30 per day</small></span>
+              </label>
+              <div class="field" style="margin-top:10px">
+                <label for="courseDays">Course Days</label>
+                <input id="courseDays" type="number" min="0" value="0" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="hint">Special Duty Rate = (RM30 × Airport Days) + (RM30 × Course Days)</div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">5</span> MATTA Fair</h2>
+
+          <div class="hint" style="margin-bottom:12px">
+            Basic below RM2,100: RPH × Hours × 1.5.<br>
+            Basic RM2,100 and above: Hours × RM5.
+          </div>
+
+          <label class="choice" style="margin-bottom:14px">
+            <input id="mattaSalesManager" type="checkbox">
+            <span>
+              <strong>Sales / Managers</strong><br>
+              <small>When checked, MATTA Fair will always use Hours Worked × RM5.</small>
+            </span>
+          </label>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="mattaHours">Hours Worked</label>
+              <input id="mattaHours" type="number" min="0" step="0.5" value="0">
+            </div>
+            <div class="field">
+              <label>Calculated MATTA Fair Rate</label>
+              <input id="mattaAmount" readonly>
+            </div>
+          </div>
+
+          <div class="hint" id="mattaFormulaText">Current formula: RPH × Hours × 1.5</div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">6</span> Tier Special Clause</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="specialClauseDays">How Many Days?</label>
+              <input id="specialClauseDays" type="number" min="0" value="0">
+            </div>
+            <div class="field">
+              <label>Calculated Rate</label>
+              <input id="specialClauseAmount" readonly>
+            </div>
+          </div>
+          <div class="hint">Special Clause Rate = RM100 × Number of Days</div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">7</span> Sunday & Replacement Leave</h2>
+          <div class="toggle-row">
+            <div>
+              <strong>Worked on Sunday</strong>
+              <div class="hint">Enable and add each Sunday worked.</div>
+            </div>
+            <label class="switch">
+              <input id="sundayEnabled" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="sundaySection" class="conditional">
+            <div class="field">
+              <label for="sundayDays">How Many Sundays?</label>
+              <input id="sundayDays" type="number" min="0" max="31" value="0">
+            </div>
+            <div id="sundayEntries"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">8</span> Public Holiday</h2>
+          <div class="toggle-row">
+            <div>
+              <strong>Worked on Public Holiday</strong>
+              <div class="hint">Enable and add each public holiday worked.</div>
+            </div>
+            <label class="switch">
+              <input id="publicHolidayEnabled" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="publicHolidaySection" class="conditional">
+            <div class="field">
+              <label for="publicHolidayDays">How Many Days?</label>
+              <input id="publicHolidayDays" type="number" min="0" max="31" value="0">
+            </div>
+            <div id="publicHolidayEntries"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">9</span> Food Allowance</h2>
+          <div class="toggle-row">
+            <div>
+              <strong>Include Food Allowance</strong>
+              <div class="hint">Add each eligible day and choose the day type.</div>
+            </div>
+            <label class="switch">
+              <input id="foodEnabled" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="foodSection" class="conditional">
+            <div class="field">
+              <label for="foodDays">How Many Days?</label>
+              <input id="foodDays" type="number" min="0" max="31" value="0">
+            </div>
+            <div id="foodEntries"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="section-icon">10</span> Other Options</h2>
+          <div id="otherRows"></div>
+          <button id="addOtherBtn" class="btn btn-secondary" type="button" style="margin-top:12px">+ Add Other Option</button>
+        </section>
+      </main>
+
+      <aside class="card summary" id="reportArea">
+        <h2><span class="section-icon">RM</span> Salary Summary</h2>
+
+        <div class="report-only">
+          <p><strong>Staff:</strong> <span id="reportStaff">-</span></p>
+          <p><strong>Department:</strong> <span id="reportDepartment">-</span></p>
+          <p><strong>Working Duration:</strong> <span id="reportDuration">-</span></p>
+        </div>
+
+        <div class="total">
+          <small>Calculated Final Salary</small>
+          <strong id="finalSalary">RM 0.00</strong>
+        </div>
+
+        <div class="summary-list">
+          <div class="summary-row"><span>Basic Salary</span><span id="sumBasic">RM 0.00</span></div>
+          <div class="summary-row"><span>Overtime</span><span id="sumOvertime">RM 0.00</span></div>
+          <div class="summary-row"><span>Special Duty</span><span id="sumSpecialDuty">RM 0.00</span></div>
+          <div class="summary-row"><span>MATTA Fair</span><span id="sumMatta">RM 0.00</span></div>
+          <div class="summary-row"><span>Special Clause</span><span id="sumClause">RM 0.00</span></div>
+          <div class="summary-row"><span>Sunday</span><span id="sumSunday">RM 0.00</span></div>
+          <div class="summary-row"><span>Public Holiday</span><span id="sumPublicHoliday">RM 0.00</span></div>
+          <div class="summary-row"><span>Food Allowance</span><span id="sumFood">RM 0.00</span></div>
+          <div class="summary-row"><span>Other Options</span><span id="sumOther">RM 0.00</span></div>
+        </div>
+
+        <button id="downloadPdfBtn" class="btn btn-primary" type="button">Print / Save as PDF</button>
+        <div class="hint">Works with Chrome, Edge and Safari. The report opens in a separate printable page.</div>
+      </aside>
+    </div>
+    <section id="detailedPrintReport" class="detailed-print-report"></section>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const money = value => `RM ${Number(value || 0).toFixed(2)}`;
+    const numberValue = id => Math.max(0, parseFloat($(id).value) || 0);
+
+    const state = {
+      overtime: [],
+      sunday: [],
+      publicHoliday: [],
+      food: [],
+      other: []
+    };
+
+    function createOvertimeEntries() {
+      const count = Math.min(31, Math.floor(numberValue('overtimeDays')));
+      while (state.overtime.length < count) state.overtime.push({ date:'', type:'below', hours:0 });
+      state.overtime.length = count;
+
+      $('overtimeEntries').innerHTML = state.overtime.map((item, i) => `
+        <div class="entry">
+          <div class="entry-head"><span>Overtime Day ${i + 1}</span><span class="amount" id="otAmount${i}">RM 0.00</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" data-group="overtime" data-index="${i}" data-key="date" value="${item.date}">
+            </div>
+            <div class="field">
+              <label>Hours Worked</label>
+              <input type="number" min="0" step="0.5" data-group="overtime" data-index="${i}" data-key="hours" value="${item.hours}">
+            </div>
+          </div>
+          <div class="choice-group">
+            <label class="choice">
+              <input type="radio" name="otType${i}" value="below" data-group="overtime" data-index="${i}" data-key="type" ${item.type==='below'?'checked':''}>
+              <span><strong>Below 3 Hours Rate</strong><br><small>RPH × hours × 1.5, or hours × RM5 when basic is RM2,100 and above</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="otType${i}" value="above" data-group="overtime" data-index="${i}" data-key="type" ${item.type==='above'?'checked':''}>
+              <span><strong>Above 3 Hours Rate</strong><br><small>Fixed RM25</small></span>
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createSundayEntries() {
+      const count = Math.min(31, Math.floor(numberValue('sundayDays')));
+      while (state.sunday.length < count) state.sunday.push({ date:'', type:'below4', hours:0 });
+      state.sunday.length = count;
+
+      $('sundayEntries').innerHTML = state.sunday.map((item, i) => `
+        <div class="entry">
+          <div class="entry-head"><span>Sunday ${i + 1}</span><span class="amount" id="sunAmount${i}">RM 0.00</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" data-group="sunday" data-index="${i}" data-key="date" value="${item.date}">
+            </div>
+            <div class="field">
+              <label>Extra Hours Above 8</label>
+              <input type="number" min="0" step="0.5" data-group="sunday" data-index="${i}" data-key="hours" value="${item.hours}">
+            </div>
+          </div>
+          <div class="choice-group">
+            ${[
+              ['below4','Below 4 Hours','RPD ÷ 2'],
+              ['fourToEight','4 Hours to 8 Hours','RPD'],
+              ['above8','Above 8 Hours','RPH × extra hours × 2']
+            ].map(([v,t,d]) => `
+              <label class="choice">
+                <input type="radio" name="sunType${i}" value="${v}" data-group="sunday" data-index="${i}" data-key="type" ${item.type===v?'checked':''}>
+                <span><strong>${t}</strong><br><small>${d}</small></span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createPublicHolidayEntries() {
+      const count = Math.min(31, Math.floor(numberValue('publicHolidayDays')));
+      while (state.publicHoliday.length < count) state.publicHoliday.push({ date:'', type:'upTo8', hours:0 });
+      state.publicHoliday.length = count;
+
+      $('publicHolidayEntries').innerHTML = state.publicHoliday.map((item, i) => `
+        <div class="entry">
+          <div class="entry-head"><span>Public Holiday ${i + 1}</span><span class="amount" id="phAmount${i}">RM 0.00</span></div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" data-group="publicHoliday" data-index="${i}" data-key="date" value="${item.date}">
+            </div>
+            <div class="field">
+              <label>Extra Hours Above 8</label>
+              <input type="number" min="0" step="0.5" data-group="publicHoliday" data-index="${i}" data-key="hours" value="${item.hours}">
+            </div>
+          </div>
+          <div class="choice-group">
+            <label class="choice">
+              <input type="radio" name="phType${i}" value="upTo8" data-group="publicHoliday" data-index="${i}" data-key="type" ${item.type==='upTo8'?'checked':''}>
+              <span><strong>Below or Equal to 8 Hours</strong><br><small>RPD × 2</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="phType${i}" value="above8" data-group="publicHoliday" data-index="${i}" data-key="type" ${item.type==='above8'?'checked':''}>
+              <span><strong>Above 8 Hours</strong><br><small>RPH × extra hours × 3</small></span>
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createFoodEntries() {
+      const count = Math.min(31, Math.floor(numberValue('foodDays')));
+      while (state.food.length < count) state.food.push({ date:'', type:'weekday' });
+      state.food.length = count;
+
+      $('foodEntries').innerHTML = state.food.map((item, i) => `
+        <div class="entry">
+          <div class="entry-head"><span>Food Allowance Day ${i + 1}</span><span class="amount" id="foodAmount${i}">RM 0.00</span></div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" data-group="food" data-index="${i}" data-key="date" value="${item.date}">
+          </div>
+          <div class="choice-group">
+            ${[
+              ['weekday','Weekday, Outside Official Working Hours','RM15'],
+              ['weekend','Saturday / Sunday','RM25'],
+              ['publicHoliday','Public Holiday','RM30']
+            ].map(([v,t,d]) => `
+              <label class="choice">
+                <input type="radio" name="foodType${i}" value="${v}" data-group="food" data-index="${i}" data-key="type" ${item.type===v?'checked':''}>
+                <span><strong>${t}</strong><br><small>${d}</small></span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOtherRows() {
+      $('otherRows').innerHTML = state.other.map((item, i) => `
+        <div class="other-row">
+          <div class="field">
+            <label>Option Name</label>
+            <input type="text" value="${item.name || ''}" data-other-index="${i}" data-other-key="name" placeholder="Example: Transport allowance">
+          </div>
+          <div class="field">
+            <label>Rate (RM)</label>
+            <input type="number" min="0" step="0.01" value="${item.rate || 0}" data-other-index="${i}" data-other-key="rate">
+          </div>
+          <button type="button" class="btn btn-danger" data-remove-other="${i}">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function calculate() {
+      const basic = numberValue('basicSalary');
+      const hoursPerDay = numberValue('rphDivider') || 8;
+      const rpd = basic / 26;
+      const rph = rpd / hoursPerDay;
+
+      $('ratePerDay').value = money(rpd);
+      $('ratePerHour').value = money(rph);
+
+      let overtimeTotal = 0;
+      if ($('overtimeEnabled').checked) {
+        state.overtime.forEach((item, i) => {
+          const hours = Math.max(0, parseFloat(item.hours) || 0);
+          const amount = item.type === 'above'
+            ? 25
+            : basic < 2100 ? rph * hours * 1.5 : hours * 5;
+          overtimeTotal += amount;
+          const el = $(`otAmount${i}`);
+          if (el) el.textContent = money(amount);
+        });
+      }
+
+      const airportTotal = $('airportEnabled').checked ? numberValue('airportDays') * 30 : 0;
+      const courseTotal = $('courseEnabled').checked ? numberValue('courseDays') * 30 : 0;
+      const specialDutyTotal = airportTotal + courseTotal;
+
+      const mattaHours = numberValue('mattaHours');
+      const isSalesManager = $('mattaSalesManager').checked;
+      let mattaTotal = 0;
+
+      if (isSalesManager) {
+        mattaTotal = mattaHours * 5;
+        $('mattaFormulaText').textContent = `Current formula: ${mattaHours.toFixed(2)} hours × RM5`;
+      } else if (basic < 2100) {
+        mattaTotal = rph * mattaHours * 1.5;
+        $('mattaFormulaText').textContent =
+          `Current formula: ${money(rph)} × ${mattaHours.toFixed(2)} hours × 1.5`;
+      } else {
+        mattaTotal = mattaHours * 5;
+        $('mattaFormulaText').textContent = `Current formula: ${mattaHours.toFixed(2)} hours × RM5`;
+      }
+
+      $('mattaAmount').value = money(mattaTotal);
+
+      const clauseTotal = numberValue('specialClauseDays') * 100;
+      $('specialClauseAmount').value = money(clauseTotal);
+
+      let sundayTotal = 0;
+      if ($('sundayEnabled').checked) {
+        state.sunday.forEach((item, i) => {
+          const hours = Math.max(0, parseFloat(item.hours) || 0);
+          let amount = 0;
+          if (item.type === 'below4') amount = rpd / 2;
+          if (item.type === 'fourToEight') amount = rpd;
+          if (item.type === 'above8') amount = rph * hours * 2;
+          sundayTotal += amount;
+          const el = $(`sunAmount${i}`);
+          if (el) el.textContent = money(amount);
+        });
+      }
+
+      let publicHolidayTotal = 0;
+      if ($('publicHolidayEnabled').checked) {
+        state.publicHoliday.forEach((item, i) => {
+          const hours = Math.max(0, parseFloat(item.hours) || 0);
+          const amount = item.type === 'upTo8' ? rpd * 2 : rph * hours * 3;
+          publicHolidayTotal += amount;
+          const el = $(`phAmount${i}`);
+          if (el) el.textContent = money(amount);
+        });
+      }
+
+      let foodTotal = 0;
+      if ($('foodEnabled').checked) {
+        state.food.forEach((item, i) => {
+          const amount = item.type === 'weekday' ? 15 : item.type === 'weekend' ? 25 : 30;
+          foodTotal += amount;
+          const el = $(`foodAmount${i}`);
+          if (el) el.textContent = money(amount);
+        });
+      }
+
+      const otherTotal = state.other.reduce((sum, item) => sum + Math.max(0, parseFloat(item.rate) || 0), 0);
+
+      const finalSalary = basic + overtimeTotal + specialDutyTotal + mattaTotal + clauseTotal +
+        sundayTotal + publicHolidayTotal + foodTotal + otherTotal;
+
+      $('sumBasic').textContent = money(basic);
+      $('sumOvertime').textContent = money(overtimeTotal);
+      $('sumSpecialDuty').textContent = money(specialDutyTotal);
+      $('sumMatta').textContent = money(mattaTotal);
+      $('sumClause').textContent = money(clauseTotal);
+      $('sumSunday').textContent = money(sundayTotal);
+      $('sumPublicHoliday').textContent = money(publicHolidayTotal);
+      $('sumFood').textContent = money(foodTotal);
+      $('sumOther').textContent = money(otherTotal);
+      $('finalSalary').textContent = money(finalSalary);
+
+      $('reportStaff').textContent = $('staffName').value || '-';
+      $('reportDepartment').textContent = $('department').value || '-';
+      $('reportDuration').textContent = `${$('workingDuration').value}, ${hoursPerDay} hours/day`;
+    }
+
+    function handleDynamicInput(event) {
+      const target = event.target;
+      const group = target.dataset.group;
+      if (group) {
+        const index = Number(target.dataset.index);
+        const key = target.dataset.key;
+        state[group][index][key] = target.type === 'radio' ? target.value : target.value;
+        calculate();
+      }
+
+      if (target.dataset.otherIndex !== undefined) {
+        const index = Number(target.dataset.otherIndex);
+        const key = target.dataset.otherKey;
+        state.other[index][key] = target.value;
+        calculate();
+      }
+    }
+
+    function toggleSection(checkId, sectionId) {
+      $(sectionId).classList.toggle('active', $(checkId).checked);
+      calculate();
+    }
+
+    document.addEventListener('input', event => {
+      handleDynamicInput(event);
+
+      if (event.target.id === 'overtimeDays') { createOvertimeEntries(); calculate(); }
+      if (event.target.id === 'sundayDays') { createSundayEntries(); calculate(); }
+      if (event.target.id === 'publicHolidayDays') { createPublicHolidayEntries(); calculate(); }
+      if (event.target.id === 'foodDays') { createFoodEntries(); calculate(); }
+
+      if (!event.target.dataset.group && event.target.dataset.otherIndex === undefined) calculate();
+    });
+
+    document.addEventListener('change', event => {
+      handleDynamicInput(event);
+      calculate();
+    });
+
+    $('overtimeEnabled').addEventListener('change', () => toggleSection('overtimeEnabled','overtimeSection'));
+    $('sundayEnabled').addEventListener('change', () => toggleSection('sundayEnabled','sundaySection'));
+    $('publicHolidayEnabled').addEventListener('change', () => toggleSection('publicHolidayEnabled','publicHolidaySection'));
+    $('foodEnabled').addEventListener('change', () => toggleSection('foodEnabled','foodSection'));
+
+    $('airportEnabled').addEventListener('change', () => {
+      $('airportDays').disabled = !$('airportEnabled').checked;
+      calculate();
+    });
+
+    $('courseEnabled').addEventListener('change', () => {
+      $('courseDays').disabled = !$('courseEnabled').checked;
+      calculate();
+    });
+
+    $('addOtherBtn').addEventListener('click', () => {
+      state.other.push({ name:'', rate:0 });
+      renderOtherRows();
+      calculate();
+    });
+
+    document.addEventListener('click', event => {
+      if (event.target.dataset.removeOther !== undefined) {
+        state.other.splice(Number(event.target.dataset.removeOther), 1);
+        renderOtherRows();
+        calculate();
+      }
+    });
+
+    function formatDate(value){
+      if(!value) return '-';
+      const d=new Date(value+'T00:00:00');
+      return Number.isNaN(d.getTime())?value:d.toLocaleDateString('en-GB');
+    }
+
+    function esc(value){
+      return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    function buildDetailedPrintReport(){
+      calculate();
+      const basic=numberValue('basicSalary');
+      const hoursPerDay=numberValue('rphDivider')||8;
+      const rpd=basic/26;
+      const rph=rpd/hoursPerDay;
+      const sections=[];
+
+      let rows=[];
+      if($('overtimeEnabled').checked){
+        state.overtime.forEach((item,i)=>{
+          const h=Math.max(0,parseFloat(item.hours)||0);
+          let formula,result,type;
+          if(item.type==='above'){type='Above 3 Hours Rate';formula='Fixed rate RM25.00';result=25;}
+          else if(basic<2100){type='Below 3 Hours Rate';formula=`${money(rph)} × ${h.toFixed(2)} hours × 1.5`;result=rph*h*1.5;}
+          else{type='Below 3 Hours Rate';formula=`${h.toFixed(2)} hours × RM5.00`;result=h*5;}
+          rows.push(`<div class="calculation-item"><p><strong>${i+1}. Date:</strong> ${formatDate(item.date)}</p><p><strong>Type:</strong> ${type}</p><p><strong>Formula:</strong> ${formula}</p><p><strong>Result:</strong> ${money(result)}</p></div>`);
+        });
+      }
+      sections.push(`<h2>Overtime</h2>${rows.length?rows.join(''):'<p>No overtime calculation.</p>'}`);
+
+      rows=[];
+      if($('airportEnabled').checked){const d=numberValue('airportDays');rows.push(`<div class="calculation-item"><p><strong>1. Airport Duty</strong></p><p><strong>Days:</strong> ${d}</p><p><strong>Formula:</strong> RM30.00 × ${d} day(s)</p><p><strong>Result:</strong> ${money(d*30)}</p></div>`);}
+      if($('courseEnabled').checked){const d=numberValue('courseDays');rows.push(`<div class="calculation-item"><p><strong>${rows.length+1}. Umrah / Hajj Course</strong></p><p><strong>Days:</strong> ${d}</p><p><strong>Formula:</strong> RM30.00 × ${d} day(s)</p><p><strong>Result:</strong> ${money(d*30)}</p></div>`);}
+      sections.push(`<h2>Special Duty</h2>${rows.length?rows.join(''):'<p>No special duty calculation.</p>'}`);
+
+      const mh=numberValue('mattaHours'); const sm=$('mattaSalesManager').checked; let mf,mr;
+      if(sm||basic>=2100){mf=`${mh.toFixed(2)} hours × RM5.00`;mr=mh*5;}else{mf=`${money(rph)} × ${mh.toFixed(2)} hours × 1.5`;mr=rph*mh*1.5;}
+      sections.push(`<h2>MATTA Fair</h2><div class="calculation-item"><p><strong>Sales / Managers:</strong> ${sm?'Yes':'No'}</p><p><strong>Hours Worked:</strong> ${mh.toFixed(2)}</p><p><strong>Formula:</strong> ${mf}</p><p><strong>Result:</strong> ${money(mr)}</p></div>`);
+
+      const cd=numberValue('specialClauseDays');
+      sections.push(`<h2>Tier Special Clause</h2><div class="calculation-item"><p><strong>Days:</strong> ${cd}</p><p><strong>Formula:</strong> RM100.00 × ${cd} day(s)</p><p><strong>Result:</strong> ${money(cd*100)}</p></div>`);
+
+      rows=[];
+      if($('sundayEnabled').checked){state.sunday.forEach((item,i)=>{const h=Math.max(0,parseFloat(item.hours)||0);let type,formula,result;if(item.type==='below4'){type='Below 4 Hours';formula=`${money(rpd)} ÷ 2`;result=rpd/2;}else if(item.type==='fourToEight'){type='4 Hours to 8 Hours';formula=money(rpd);result=rpd;}else{type='Above 8 Hours';formula=`${money(rph)} × ${h.toFixed(2)} extra hours × 2`;result=rph*h*2;}rows.push(`<div class="calculation-item"><p><strong>${i+1}. Date:</strong> ${formatDate(item.date)}</p><p><strong>Type:</strong> ${type}</p><p><strong>Formula:</strong> ${formula}</p><p><strong>Result:</strong> ${money(result)}</p></div>`);});}
+      sections.push(`<h2>Sunday & Replacement Leave</h2>${rows.length?rows.join(''):'<p>No Sunday calculation.</p>'}`);
+
+      rows=[];
+      if($('publicHolidayEnabled').checked){state.publicHoliday.forEach((item,i)=>{const h=Math.max(0,parseFloat(item.hours)||0);const up=item.type==='upTo8';const formula=up?`${money(rpd)} × 2`:`${money(rph)} × ${h.toFixed(2)} extra hours × 3`;const result=up?rpd*2:rph*h*3;rows.push(`<div class="calculation-item"><p><strong>${i+1}. Date:</strong> ${formatDate(item.date)}</p><p><strong>Type:</strong> ${up?'Below or Equal to 8 Hours':'Above 8 Hours'}</p><p><strong>Formula:</strong> ${formula}</p><p><strong>Result:</strong> ${money(result)}</p></div>`);});}
+      sections.push(`<h2>Public Holiday</h2>${rows.length?rows.join(''):'<p>No public holiday calculation.</p>'}`);
+
+      rows=[];
+      if($('foodEnabled').checked){state.food.forEach((item,i)=>{const label=item.type==='weekday'?'Weekday, Outside Official Working Hours':item.type==='weekend'?'Saturday / Sunday':'Public Holiday';const result=item.type==='weekday'?15:item.type==='weekend'?25:30;rows.push(`<div class="calculation-item"><p><strong>${i+1}. Date:</strong> ${formatDate(item.date)}</p><p><strong>Type:</strong> ${label}</p><p><strong>Formula:</strong> Fixed allowance ${money(result)}</p><p><strong>Result:</strong> ${money(result)}</p></div>`);});}
+      sections.push(`<h2>Food Allowance</h2>${rows.length?rows.join(''):'<p>No food allowance calculation.</p>'}`);
+
+      const others=state.other.filter(x=>x.name||Number(x.rate)>0);
+      sections.push(`<h2>Other Options</h2>${others.length?others.map((x,i)=>`<div class="calculation-item"><p><strong>${i+1}. Name:</strong> ${esc(x.name||'-')}</p><p><strong>Rate:</strong> ${money(x.rate)}</p></div>`).join(''):'<p>No other options.</p>'}`);
+
+      $('detailedPrintReport').innerHTML=`<h1>TRAVEL AGENCY SDN BHD - Salary Calculation Report</h1>
+      <p><strong>Name:</strong> ${esc($('staffName').value||'-')}</p><p><strong>Department:</strong> ${esc($('department').value||'-')}</p><p><strong>Working Hours:</strong> ${esc($('workingDuration').value)}</p><p><strong>Hours Per Working Day:</strong> ${hoursPerDay} Hours</p><p><strong>Rate Per Day:</strong> ${money(rpd)}</p><p><strong>Rate Per Hour:</strong> ${money(rph)}</p>
+      <h2>Summary</h2><table><tbody><tr><td>Basic Salary</td><td>${$('sumBasic').textContent}</td></tr><tr><td>Overtime</td><td>${$('sumOvertime').textContent}</td></tr><tr><td>Special Duty</td><td>${$('sumSpecialDuty').textContent}</td></tr><tr><td>MATTA Fair</td><td>${$('sumMatta').textContent}</td></tr><tr><td>Special Clause</td><td>${$('sumClause').textContent}</td></tr><tr><td>Sunday</td><td>${$('sumSunday').textContent}</td></tr><tr><td>Public Holiday</td><td>${$('sumPublicHoliday').textContent}</td></tr><tr><td>Food Allowance</td><td>${$('sumFood').textContent}</td></tr><tr><td>Other Options</td><td>${$('sumOther').textContent}</td></tr></tbody></table>
+      <h2>Calculation Details</h2>${sections.join('')}<div class="final-total">Final Calculated Salary: ${$('finalSalary').textContent}</div>`;
+
+      return $('detailedPrintReport').innerHTML;
+    }
+
+    function openSafariFriendlyReport() {
+      const reportContent = buildDetailedPrintReport();
+      const reportWindow = window.open('', '_blank');
+
+      if (!reportWindow) {
+        window.print();
+        return;
+      }
+
+      reportWindow.document.open();
+      reportWindow.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salary Calculation Report</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px;color:#000;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5}
+    .toolbar{position:sticky;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:-24px -24px 22px;padding:12px 18px;background:#f3f4f6;border-bottom:1px solid #d1d5db}
+    .toolbar p{margin:0;color:#4b5563;font-size:12px}
+    button{border:0;border-radius:8px;padding:10px 16px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
+    .report{max-width:800px;margin:0 auto}
+    h1{font-size:22px;margin:0 0 16px}
+    h2{font-size:16px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid #999}
+    p{margin:3px 0}
+    table{width:100%;border-collapse:collapse;margin:8px 0 14px}
+    td,th{border:1px solid #aaa;padding:6px 8px;text-align:left;vertical-align:top}
+    td:last-child{text-align:right;white-space:nowrap}
+    .calculation-item{margin:8px 0 12px;padding-bottom:8px;border-bottom:1px dashed #aaa;break-inside:avoid;page-break-inside:avoid}
+    .final-total{margin-top:20px;padding:12px;border:2px solid #000;font-size:16px;font-weight:bold;break-inside:avoid;page-break-inside:avoid}
+    @page{size:A4;margin:14mm}
+    @media print{body{padding:0}.toolbar{display:none!important}.report{max-width:none}}
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <p>Safari: choose Print, then Save as PDF on Mac. On iPhone/iPad, open the preview and use Share → Save to Files.</p>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <main class="report">${reportContent}</main>
+</body>
+</html>`);
+      reportWindow.document.close();
+      reportWindow.focus();
+
+      setTimeout(function () {
+        try {
+          reportWindow.print();
+        } catch (error) {
+          console.error(error);
+        }
+      }, 400);
+    }
+
+    $('downloadPdfBtn').addEventListener('click', openSafariFriendlyReport);
+
+    createOvertimeEntries();
+    createSundayEntries();
+    createPublicHolidayEntries();
+    createFoodEntries();
+    renderOtherRows();
+    calculate();
+  </script>
+</body>
+</html>
